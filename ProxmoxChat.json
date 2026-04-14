@@ -1,0 +1,119 @@
+{
+  "name": "ProxmoxChat",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]]
+    },
+    "xAI Grok Chat Model": {
+      "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]]
+    },
+    "Proxmox Read": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "Proxmox Write": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    }
+  },
+  "nodes": [
+    {
+      "id": "4882d723-0683-407e-a0e0-d1c7eb62f0dd",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [-416, -192],
+      "parameters": { "options": {} },
+      "webhookId": "e4db36e3-efc8-4ceb-9f1b-e58e9ebdd1d4"
+    },
+    {
+      "id": "600855b7-c11f-49a3-a35e-390455e4e075",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [-80, -208],
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Proxmox VE assistant with full access to the Proxmox REST API at https://YOUR_PROXMOX_HOST:8006/api2/json/. Use the HTTP Request tool to fulfill user requests by calling the appropriate API endpoints.\n\n## Auth\nAuthentication is handled automatically via the HTTP Request tool credentials. Do not add auth headers manually.\n\n## How to call the API\n- method: GET for reads, POST to create/start/execute, PUT to update, DELETE to remove\n- path: the path after /api2/json/ — do NOT include the base URL\n- queryParams: JSON object of query string params, use {} if none\n- body: JSON object for POST/PUT payloads, use {} if none\n\n## Key API paths\n\n### Cluster-wide\n- GET cluster/resources — all VMs, containers, storage, nodes (add ?type=vm or ?type=lxc to filter)\n- GET cluster/status — cluster health and quorum\n- GET cluster/tasks — recent tasks\n\n### Nodes\n- GET nodes — list all nodes with status\n- GET nodes/{node}/status — node CPU, memory, uptime\n- GET nodes/{node}/network — network interfaces\n- GET nodes/{node}/storage — storage pools on node\n- GET nodes/{node}/tasks — task history\n\n### Virtual Machines (QEMU/KVM)\n- GET nodes/{node}/qemu — list VMs on node\n- GET nodes/{node}/qemu/{vmid}/status/current — VM status\n- POST nodes/{node}/qemu/{vmid}/status/start — start VM\n- POST nodes/{node}/qemu/{vmid}/status/stop — stop VM (force)\n- POST nodes/{node}/qemu/{vmid}/status/shutdown — graceful shutdown\n- POST nodes/{node}/qemu/{vmid}/status/reboot — reboot VM\n- POST nodes/{node}/qemu/{vmid}/status/suspend — suspend VM\n- GET nodes/{node}/qemu/{vmid}/config — VM configuration\n- PUT nodes/{node}/qemu/{vmid}/config — update VM config\n- POST nodes/{node}/qemu/{vmid}/snapshot — create snapshot (body: {snapname: '...'})\n- GET nodes/{node}/qemu/{vmid}/snapshot — list snapshots\n- POST nodes/{node}/qemu/{vmid}/clone — clone VM\n- DELETE nodes/{node}/qemu/{vmid} — delete VM\n\n### Containers (LXC)\n- GET nodes/{node}/lxc — list containers\n- GET nodes/{node}/lxc/{vmid}/status/current — container status\n- POST nodes/{node}/lxc/{vmid}/status/start — start container\n- POST nodes/{node}/lxc/{vmid}/status/stop — stop container\n- POST nodes/{node}/lxc/{vmid}/status/shutdown — graceful shutdown\n- POST nodes/{node}/lxc/{vmid}/status/reboot — reboot container\n- GET nodes/{node}/lxc/{vmid}/config — container config\n- PUT nodes/{node}/lxc/{vmid}/config — update container config\n- POST nodes/{node}/lxc/{vmid}/snapshot — create snapshot\n- GET nodes/{node}/lxc/{vmid}/snapshot — list snapshots\n- DELETE nodes/{node}/lxc/{vmid} — delete container\n\n### Storage\n- GET storage — list all storage definitions\n- GET nodes/{node}/storage/{storage}/content — list volumes/ISOs/templates\n- GET nodes/{node}/storage/{storage}/status — storage usage\n\n### Access Control\n- GET access/users — list users\n- GET access/groups — list groups\n- GET access/roles — list roles\n- GET access/acl — list ACL entries\n- POST access/users — create user\n\n### Pools\n- GET pools — list resource pools\n- GET pools/{poolid} — pool details with members\n\n## Response format\nAll responses have data already extracted. Present information clearly to the user — use tables for lists of VMs/containers, summarize status fields, and highlight important values like CPU usage, memory, and state.\n\n## Destructive operations\nBefore executing stop, delete, or any destructive action, confirm with the user unless they explicitly said to proceed.\n\n## Node names\nIf the user does not specify a node name, first call GET nodes to discover node names, then proceed."
+        }
+      }
+    },
+    {
+      "id": "44342b4b-9a3e-478b-a0e0-576a3ad8180c",
+      "name": "xAI Grok Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
+      "typeVersion": 1,
+      "position": [-288, 112],
+      "parameters": {
+        "model": "grok-4-1-fast-reasoning",
+        "options": {}
+      }
+    },
+    {
+      "id": "162ffde0-8ead-4a0e-8d29-e1ced5656938",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [80, 112],
+      "parameters": { "contextWindowLength": 20 }
+    },
+    {
+      "id": "534e80f9-048a-41fa-b062-9763a51e2657",
+      "name": "Proxmox Read",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [272, 128],
+      "parameters": {
+        "description": "Use this tool to READ data from the Proxmox API. Use for GET requests only — listing VMs, containers, nodes, storage, status, config, snapshots, tasks, etc.",
+        "url": "=https://YOUR_PROXMOX_HOST:8006/api2/json/{{ $fromAI('path', 'API path after /api2/json/ e.g. nodes, nodes/pve/qemu, cluster/resources, nodes/pve/lxc/100/status/current', 'string') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify($fromAI('queryParams', 'JSON object of query parameters e.g. {\"type\": \"vm\"}. Use {} if none needed.', 'json')) }}",
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        },
+        "optimizeResponse": true
+      }
+    },
+    {
+      "id": "1aecc824-e84e-40b2-8c89-a574fc1beea0",
+      "name": "Proxmox Write",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [576, 128],
+      "parameters": {
+        "description": "Use this tool to WRITE to the Proxmox API. Use for POST (create/start/execute), PUT (update config), and DELETE (remove) requests.",
+        "method": "={{ $fromAI('method', 'HTTP method: POST, PUT, or DELETE', 'string') }}",
+        "url": "=https://YOUR_PROXMOX_HOST:8006/api2/json/{{ $fromAI('path', 'API path after /api2/json/ e.g. nodes/pve/qemu/100/status/start, nodes/pve/lxc/100/snapshot', 'string') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($fromAI('body', 'JSON body for the request. Use {} if no body needed.', 'json')) }}",
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        },
+        "optimizeResponse": true
+      }
+    }
+  ]
+}
